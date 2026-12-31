@@ -156,7 +156,6 @@ class IconIndexer {
 		return gzip(fullBuffer, {
 			level: 9,
 			memLevel: 9,
-			strategy: 2,
 		});
 	}
 }
