@@ -8,7 +8,7 @@ export default defineConfig({
 		preact(),
 		visualizer.visualizer({
 			filename: "./dist/bundle-analysis.html",
-			open: true,
+			open: false,
 			template: "treemap",
 		}),
 	],
