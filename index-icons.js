@@ -7,7 +7,7 @@ import {
 	writeFileSync,
 } from "fs";
 import { basename, join, parse } from "path";
-import { execSync } from "child_process";
+import { execFileSync } from "child_process";
 import { globSync } from "glob";
 import { IconIndexer } from "./lib/icon-indexer.js";
 import { env } from "process";
@@ -20,6 +20,33 @@ const config = JSON.parse(
 	),
 );
 
+const resetDirectory = (path) => {
+	rmSync(path, { recursive: true, force: true });
+	mkdirSync(path, { recursive: true });
+};
+
+const cloneRepository = (repoUrl) => {
+	const path = `temp/${basename(repoUrl).replace(".git", "")}`;
+	resetDirectory(path);
+	execFileSync("git", ["clone", "--depth", "1", repoUrl, path], {
+		stdio: "ignore",
+	});
+	return path;
+};
+
+// For Packs whose repository is gone: the published npm package, pinned.
+const fetchPackage = (spec) => {
+	const path = `temp/npm-${spec.split("@")[0]}`;
+	resetDirectory(path);
+	const archive = execFileSync(
+		"npm",
+		["pack", spec, "--pack-destination", path],
+		{ encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+	).trim();
+	execFileSync("tar", ["-xzf", join(path, archive), "-C", path]);
+	return join(path, "package");
+};
+
 mkdirSync("public/icons", { recursive: true });
 mkdirSync("temp", { recursive: true });
 
@@ -29,19 +56,15 @@ config.forEach((source) => {
 	const {
 		name: sourceName,
 		repository: repoUrl,
+		npm: npmSpec,
 		sources: sourceConfigs,
 	} = source;
-	const repoName = basename(repoUrl).replace(".git", "");
-	const repoPath = `temp/${repoName}`;
 
 	console.log(`Processing ${sourceName} icons...`);
 
-	if (existsSync(repoPath)) {
-		rmSync(repoPath, { recursive: true, force: true });
-	}
-	execSync(`git clone --depth 1 ${repoUrl} ${repoPath}`, {
-		stdio: "ignore",
-	});
+	const repoPath = npmSpec
+		? fetchPackage(npmSpec)
+		: cloneRepository(repoUrl);
 
 	sourceConfigs.forEach(
 		({ path: sourcePath, prefix, postfix, keywords = [] }) => {

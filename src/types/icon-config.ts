@@ -13,6 +13,8 @@ export interface IconPackLicense {
 export interface IconPack {
   name: string;
   repository: string;
+  /** Pinned npm package to use instead of the repository. */
+  npm?: string;
   license: IconPackLicense;
   sources: IconSource[];
 }
