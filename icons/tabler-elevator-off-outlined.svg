@@ -1,7 +1,8 @@
 <!--
-tags: [hotel, up, down, service, door, lift]
-unicode: "f3e8"
+category: Buildings
+tags: [elevator, lift, floor, building, up-down, hotel, disabled, inactive, unavailable, slash, turn-off, accessibility, stairs-alternative, off]
 version: "1.94"
+unicode: "f3e8"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

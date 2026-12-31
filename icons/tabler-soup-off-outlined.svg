@@ -1,8 +1,8 @@
 <!--
-tags: [food, cooking, restaurant, bowl, hot, kitchen]
+tags: [bowl, soup, food, meal, hot, ramen, disabled, unavailable, inactive, hidden, off]
 category: Food
-unicode: "f42d"
 version: "1.94"
+unicode: "f42d"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

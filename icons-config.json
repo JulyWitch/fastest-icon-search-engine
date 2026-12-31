@@ -491,20 +491,21 @@
 	},
 	{
 		"name": "Teenyicons",
-		"repository": "https://github.com/teenyicons/teenyicons",
+		"repository": "https://www.npmjs.com/package/teenyicons",
+		"npm": "teenyicons@0.4.1",
 		"license": {
 			"type": "MIT",
-			"url": "https://github.com/teenyicons/teenyicons/blob/master/LICENSE"
+			"url": "https://unpkg.com/teenyicons@0.4.1/LICENSE"
 		},
 		"sources": [
 			{
-				"path": "src/outline",
+				"path": "outline",
 				"prefix": "teenyicons",
 				"postfix": "outlined",
 				"keywords": ["teenyicons", "outline", "stroke"]
 			},
 			{
-				"path": "src/solid",
+				"path": "solid",
 				"prefix": "teenyicons",
 				"postfix": "filled",
 				"keywords": ["teenyicons", "solid", "filled"]
@@ -528,10 +529,11 @@
 	},
 	{
 		"name": "Boxicons",
-		"repository": "https://github.com/atisawd/boxicons",
+		"repository": "https://www.npmjs.com/package/boxicons",
+		"npm": "boxicons@2.1.4",
 		"license": {
 			"type": "MIT",
-			"url": "https://github.com/atisawd/boxicons/blob/master/LICENSE"
+			"url": "https://unpkg.com/boxicons@2.1.4/LICENSE"
 		},
 		"sources": [
 			{
@@ -872,14 +874,15 @@
 	},
 	{
 		"name": "Jam Icons",
-		"repository": "https://github.com/michaelampr/jam",
+		"repository": "https://www.npmjs.com/package/jam-icons",
+		"npm": "jam-icons@2.0.0",
 		"license": {
 			"type": "MIT",
-			"url": "https://github.com/michaelampr/jam/blob/master/LICENSE"
+			"url": "https://unpkg.com/jam-icons@2.0.0/LICENSE"
 		},
 		"sources": [
 			{
-				"path": "icons",
+				"path": "svg",
 				"prefix": "jamicons"
 			}
 		]

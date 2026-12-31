@@ -1,8 +1,8 @@
 <!--
-tags: [drive, vehicle, direction, turn, holding, racing]
+tags: [car, drive, driving, vehicle, steer, wheel, automotive, disabled, inactive, steering, off]
 category: Vehicles
-unicode: "f431"
 version: "1.94"
+unicode: "f431"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

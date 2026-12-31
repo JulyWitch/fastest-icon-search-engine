@@ -1,8 +1,8 @@
 <!--
-tags: [text, alignment, position]
+tags: [text-align, alignment, paragraph, typography, text, format, formatting, flush-left, left-align, align, left]
 category: Text
-unicode: "ff00"
 version: "3.6"
+unicode: "ff00"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

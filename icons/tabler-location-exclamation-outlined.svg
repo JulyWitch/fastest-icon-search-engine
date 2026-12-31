@@ -1,5 +1,6 @@
 <!--
-tags: [alert, warning, caution, notice, attention, emphasize, important, notify, highlight, signal]
+category: Map
+tags: [location, navigation, gps, arrow, pointer, direction, map, position, warning, alert, error, important, attention]
 version: "2.28"
 unicode: "fbb7"
 -->

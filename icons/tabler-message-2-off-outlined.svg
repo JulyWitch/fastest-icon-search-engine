@@ -1,8 +1,8 @@
 <!--
-tags: [comment, chat, reply, faq]
+tags: [chat, comment, speech-bubble, conversation, sms, text-message, disabled, inactive, slash, crossed-out, reply, communication, dm, message, off]
 category: Communication
-unicode: "f40b"
 version: "1.94"
+unicode: "f40b"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

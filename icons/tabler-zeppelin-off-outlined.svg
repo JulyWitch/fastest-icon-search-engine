@@ -1,8 +1,8 @@
 <!--
-tags: [airship, transport, ballon, flying, travel]
+tags: [zeppelin, airship, blimp, dirigible, disabled, inactive, aviation, airship-off, off]
 category: Vehicles
-unicode: "f43f"
 version: "1.94"
+unicode: "f43f"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

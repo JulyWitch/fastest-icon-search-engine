@@ -1,7 +1,8 @@
 <!--
-tags: [curve, arc, smooth, bend, rounded, connect, boundary, joint, seam]
-unicode: "ff4b"
+category: Design
+tags: [join, round, line-join, stroke, corner, rounded, vector, design, svg]
 version: "3.10"
+unicode: "ff4b"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

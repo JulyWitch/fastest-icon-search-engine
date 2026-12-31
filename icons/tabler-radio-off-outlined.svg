@@ -1,8 +1,8 @@
 <!--
-tags: [music, news, sound, broadcost, communication, station]
+tags: [fm, am, radio-station, tuner, broadcast, mute, music, disabled, unavailable, inactive, hidden, radio, off]
 category: Media
-unicode: "f420"
 version: "1.94"
+unicode: "f420"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

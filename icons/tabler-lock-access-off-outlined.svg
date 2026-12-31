@@ -1,8 +1,8 @@
 <!--
-tags: [block, limited, restricted, unavailable, confidential]
+tags: [access-control, lock, restricted, secure, disabled, off-state, unavailable, access, off]
 category: System
-unicode: "f404"
 version: "1.94"
+unicode: "f404"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

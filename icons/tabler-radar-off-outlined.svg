@@ -1,8 +1,8 @@
 <!--
-tags: [location, navigation, gps, find, signal, technology, submarine]
+tags: [scan, sonar, detection, tracking, signal, gps, locate, disabled, unavailable, inactive, hidden, radar, off]
 category: Map
-unicode: "f41f"
 version: "1.94"
+unicode: "f41f"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

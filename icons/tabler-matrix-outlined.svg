@@ -1,7 +1,8 @@
 <!--
-tags: [grid, array, system, structure, arrangement, schema, chart, layout, framework]
-unicode: "100bc"
+tags: [grid, dots, array, table, mathematics, linear-algebra, pattern, layout, matrix]
+category: Math
 version: "3.24"
+unicode: "100bc"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

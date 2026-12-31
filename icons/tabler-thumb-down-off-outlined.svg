@@ -1,8 +1,8 @@
 <!--
-tags: [dislike, bad, emotion]
-category: System
-unicode: "f436"
+tags: [dislike, thumbs-down, downvote, feedback, disabled, inactive, thumbs, vote, thumb, down, off]
+category: Mood
 version: "1.94"
+unicode: "f436"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

@@ -1,8 +1,8 @@
 <!--
-tags: [weather, visibility]
+tags: [fog, haze, foggy, weather, clear, disabled, slash, mist, off]
 category: Weather
-unicode: "f410"
 version: "1.94"
+unicode: "f410"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

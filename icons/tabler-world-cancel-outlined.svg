@@ -1,6 +1,6 @@
 <!--
-tags: [stop, halt, terminate, void, invalidate, abort, end, cease, prevent, reject]
 category: Map
+tags: [globe, earth, world, internet, global, web, international, cancel, stop, blocked, offline]
 version: "2.10"
 unicode: "f9da"
 -->
@@ -20,6 +20,6 @@ unicode: "f9da"
   <path d="M3.6 15h9.9" />
   <path d="M11.5 3a17 17 0 0 0 0 18" />
   <path d="M12.5 3a16.991 16.991 0 0 1 2.53 10.275" />
-  <path d="M19 19m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
+  <path d="M16 19a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
   <path d="M17 21l4 -4" />
 </svg>

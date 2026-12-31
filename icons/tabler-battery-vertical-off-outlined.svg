@@ -1,8 +1,8 @@
 <!--
-tags: [energy, power, electricity]
+tags: [power, energy, charge, level, phone, mobile, dead, disabled, no-battery, battery, vertical, off]
 category: Devices
-unicode: "ff14"
 version: "3.7"
+unicode: "ff14"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

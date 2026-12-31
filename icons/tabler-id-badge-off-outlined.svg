@@ -1,8 +1,8 @@
 <!--
-tags: [identification, pass, card, identity]
+tags: [id-badge, badge, employee, identity, identification, disabled, off-state, unavailable, off]
 category: System
-unicode: "f3fd"
 version: "1.94"
+unicode: "f3fd"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

@@ -1,8 +1,8 @@
 <!--
-tags: [subject, count, plus, minus, times]
+tags: [calculator, mathematics, plus, minus, arithmetic, symbols, disabled, slash, math, off]
 category: Math
-unicode: "f409"
 version: "1.94"
+unicode: "f409"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"

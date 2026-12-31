@@ -1,8 +1,8 @@
 <!--
-tags: [geometry, math, object, shape]
+tags: [cone, 3d, shape, geometry, solid, object, off, disabled]
 category: Shapes
-unicode: "f3d8"
 version: "1.94"
+unicode: "f3d8"
 -->
 <svg
   xmlns="http://www.w3.org/2000/svg"
