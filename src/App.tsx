@@ -12,7 +12,7 @@ export default function App() {
 
 	const load = useCallback(() => {
 		setStatus("loading");
-		searcher.initialize("icon-search-index.gz").then(
+		searcher.initialize("/icon-search-index.gz").then(
 			() => setStatus("done"),
 			(error) => {
 				console.error("Failed to load search index:", error);
@@ -27,9 +27,9 @@ export default function App() {
 		<>
 			<SEO />
 			{status === "done" ? (
-				<div className="min-h-screen bg-gray-50">
+				<>
 					<Search searcher={searcher} />
-				</div>
+				</>
 			) : (
 				<LoadStatus failed={status === "error"} onRetry={load} />
 			)}

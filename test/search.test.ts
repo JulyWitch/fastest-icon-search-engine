@@ -8,7 +8,7 @@ const searcher = new IconSearcher();
 const names = (query: string, packs: string[] = []) =>
 	searcher
 		.search(query, packs)
-		.map((icon) => icon.path.replace(/^icons\/|\.svg$/g, ""));
+		.map((icon) => icon.path.replace(/^\/icons\/|\.svg$/g, ""));
 
 beforeAll(() => {
 	const indexer = new IconIndexer();

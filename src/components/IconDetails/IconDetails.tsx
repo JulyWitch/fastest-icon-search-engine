@@ -92,22 +92,11 @@ export function IconDetails({ icon, onClose }: IconDetailsProps) {
 
 	return (
 		<>
-			{icon && (
-				<div
-					className="fixed inset-0 bg-black/50 md:hidden"
-					onClick={onClose}
-				/>
-			)}
+			{icon && <div className="scrim" onClick={onClose} />}
 
-			<div
-				className={`
-          md:sticky md:right-0 md:top-0 md:h-screen md:min-w-96 md:max-w-96 md:shadow-lg
-          fixed inset-x-0 bottom-0 w-full h-[85vh] bg-white shadow-lg rounded-t-xl
-          transform transition-transform duration-200 ease-out md:rounded-none
-          ${!icon ? "translate-y-full md:translate-y-0" : "translate-y-0"}
-          ${!icon && "md:block hidden"}
-          z-50
-        `}
+			<aside
+				className={icon ? "details is-open" : "details"}
+				aria-label="Icon details"
 				style={{
 					transform: currentY
 						? `translateY(${currentY}px)`
@@ -117,71 +106,51 @@ export function IconDetails({ icon, onClose }: IconDetailsProps) {
 				onTouchMove={handleTouchMove}
 				onTouchEnd={handleTouchEnd}
 			>
-				<div className="h-1.5 w-12 bg-gray-300 rounded-full mx-auto mt-4 mb-2 md:hidden" />
+				<div className="sheet-handle" />
 
-				<div className="p-6 h-full flex flex-col">
-					<div className="flex justify-between items-center mb-6 flex-shrink-0">
-						<h2 className="text-xl font-semibold">
-							Icon Details
-						</h2>
-						<button
-							onClick={onClose}
-							className="p-2 hover:bg-gray-100 rounded-full transition-colors md:hidden"
-							aria-label="Close details"
-						>
-							<X className="w-6 h-6" />
-						</button>
-					</div>
-
-					<div className="content-scroll flex-1 overflow-y-auto">
-						{icon == null ? (
-							<p>
-								Please select an
-								icon
-							</p>
-						) : (
-							<>
-								<IconCredit
-									iconPath={
-										icon.path
-									}
-								/>
-								<Tabs
-									activeTab={
-										activeTab
-									}
-									onTabChange={
-										setActiveTab
-									}
-								/>
-								{activeTab ===
-									"Preview" && (
-									<PreviewTab
-										icon={
-											icon
-										}
-										onDownload={
-											handleDownload
-										}
-									/>
-								)}
-								{activeTab ===
-									"Code" && (
-									<CodeTab
-										iconPath={
-											icon.path
-										}
-									/>
-								)}
-								{activeTab ===
-									"React" && (
-									<ReactTab iconPath={icon.path} />
-								)}
-							</>
-						)}
-					</div>
+				<div className="details__head">
+					<h2>
+						{icon
+							? icon.path.split("/").pop()!.replace(/\.svg$/, "")
+							: "Icon details"}
+					</h2>
+					<button
+						className="close"
+						onClick={onClose}
+						aria-label="Close details"
+					>
+						<X size={24} aria-hidden="true" />
+					</button>
 				</div>
-			</div>
+
+				<div className="details__body content-scroll">
+					{icon == null ? (
+						<p className="details__empty">
+							Pick an icon to download it or copy its code.
+						</p>
+					) : (
+						<>
+							<IconCredit iconPath={icon.path} />
+							<Tabs
+								activeTab={activeTab}
+								onTabChange={setActiveTab}
+							/>
+							{activeTab === "Preview" && (
+								<PreviewTab
+									icon={icon}
+									onDownload={handleDownload}
+								/>
+							)}
+							{activeTab === "Code" && (
+								<CodeTab iconPath={icon.path} />
+							)}
+							{activeTab === "React" && (
+								<ReactTab iconPath={icon.path} />
+							)}
+						</>
+					)}
+				</div>
+			</aside>
 		</>
 	);
 }

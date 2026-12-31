@@ -15,4 +15,12 @@ export default defineConfig({
 	optimizeDeps: {
 		exclude: ["lucide-react"],
 	},
+	build: {
+		// public/assets holds the landing page's kit, so bundles go elsewhere.
+		assetsDir: "bundle",
+		rollupOptions: {
+			// The landing page and the search app.
+			input: ["index.html", "search/index.html"],
+		},
+	},
 });

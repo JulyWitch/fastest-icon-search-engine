@@ -8,22 +8,15 @@ interface PreviewTabProps {
 
 export function PreviewTab({ icon, onDownload }: PreviewTabProps) {
 	return (
-		<div className="flex flex-col items-center">
-			<img
-				src={icon.path}
-				alt={icon.path}
-				className="w-32 h-32 mb-6"
-			/>
+		<div className="preview">
+			<span className="chip">
+				<img src={icon.path} alt="" />
+			</span>
 
-			<div className="flex gap-2 mb-6">
-				<button
-					onClick={onDownload}
-					className="flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
-				>
-					<Download className="h-5 w-5" />
-					Download SVG
-				</button>
-			</div>
+			<button onClick={onDownload} className="button">
+				<Download size={18} aria-hidden="true" />
+				Download SVG
+			</button>
 		</div>
 	);
 }

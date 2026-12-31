@@ -1,157 +1,84 @@
 import React from "react";
-import { FilterX, Star, Github } from "lucide-react";
+import { Github } from "lucide-react";
+import { Logo } from "./Logo";
 import { IconSearcher } from "../utils/search";
 import { Icon } from "../types/icons";
 import { IconDetails } from "./IconDetails/index";
 import { useUrlState } from "../hooks/useUrlState";
 
-const SearchInput = ({
-	placeholder,
-	value,
-	onChange,
+const PackFilter = ({
+	packs,
+	selected,
+	onToggle,
+	onClear,
 }: {
-	placeholder: string;
-	value: string;
-	onChange: (value: string) => void;
+	packs: Array<{ name: string; count: number }>;
+	selected: string[];
+	onToggle: (name: string) => void;
+	onClear: () => void;
 }) => (
-	<input
-		type="text"
-		placeholder={placeholder}
-		value={value}
-		onInput={(e) => onChange(e.currentTarget.value)}
-		className="w-full bg-gray-800 rounded-lg py-2 px-4 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-	/>
-);
-
-const ActionButtons = () => (
-	<div className="flex gap-3 mb-6">
-		{["Star", "Contribute"].map((action) => (
-			<a
-				key={action}
-				href="https://github.com/julywitch/fastest-icon-search-engine"
-				target="_blank"
-				rel="noopener noreferrer"
-				className="flex flex-1 items-center justify-center gap-2 px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 transition-colors"
-			>
-				{action === "Star" ? (
-					<Star className="w-4 h-4" />
-				) : (
-					<Github className="w-4 h-4" />
-				)}
-				<span>{action}</span>
-			</a>
-		))}
-	</div>
-);
-
-const PackageFilter = ({
-	packageNames,
-	selectedPacks,
-	onPackageToggle,
-	onClearFilters,
-}: {
-	packageNames: Array<{ name: string; count: number }>;
-	selectedPacks: string[];
-	onPackageToggle: (packageName: string) => void;
-	onClearFilters: () => void;
-}) => {
-	const PackageList = () => (
-		<div className="overflow-x-auto md:overflow-x-hidden">
-			<div className="flex flex-nowrap gap-2 pb-2 md:flex-col">
-				{packageNames.map(({ name, count }) => (
-					<button
-						key={name}
-						onClick={() =>
-							onPackageToggle(name)
-						}
-						className={`flex-none px-3 py-2 rounded-lg transition-all duration-200 flex items-center justify-between
-              ${
-			selectedPacks.includes(name)
-				? "bg-gray-600 hover:bg-gray-500"
-				: "bg-gray-800 hover:bg-gray-700"
-		}`}
-					>
-						<span className="text-gray-300 group-hover:text-white transition-colors">
-							{name}
-						</span>
-						<span className="ml-2 text-xs px-2 py-1 rounded-full bg-gray-700 text-gray-400 group-hover:bg-gray-600 group-hover:text-gray-200 transition-colors">
-							{count}
-						</span>
-					</button>
-				))}
-			</div>
-		</div>
-	);
-
-	return (
-		<div className="space-y-2">
-			{selectedPacks.length > 0 && (
-				<div className="flex flex-row gap-2 items-center justify-center mt-4 mb-4">
-					<div className="flex flex-row flex-1 gap-2 overflow-x-auto">
-						{selectedPacks.map((pack) => (
-							<div
-								key={pack}
-								className="bg-blue-700 px-2 py-1 rounded cursor-pointer whitespace-nowrap"
-								onClick={() =>
-									onPackageToggle(
-										pack,
-									)
-								}
-							>
-								{pack}
-							</div>
-						))}
-					</div>
-					<div
-						className="p-2 bg-red-600 rounded cursor-pointer flex-shrink-0"
-						onClick={onClearFilters}
-					>
-						<FilterX className="w-4 h-4" />
-					</div>
-				</div>
+	<aside className="packs" aria-label="Filter by pack">
+		<div className="packs__head">
+			<span>
+				{selected.length === 0
+					? `${packs.length} packs`
+					: `${selected.length} of ${packs.length} packs`}
+			</span>
+			{selected.length > 0 && (
+				<button className="text-button" onClick={onClear}>
+					Clear filters
+				</button>
 			)}
-			<PackageList />
 		</div>
-	);
-};
-
-const IconGrid = ({
-	icons,
-	onIconSelect,
-}: {
-	icons: Icon[];
-	onIconSelect: (icon: Icon) => void;
-}) => {
-	const getIconName = (path: string): string =>
-		path.substring(path.indexOf("-") + 1, path.lastIndexOf("."));
-
-	const getPackageName = (path: string): string =>
-		path.substring(path.lastIndexOf("/") + 1, path.indexOf("-"));
-
-	return (
-		<div className="grid grid-cols-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-7 gap-1 md:gap-2">
-			{icons.map((icon) => (
+		<div className="packs__list">
+			{packs.map(({ name, count }) => (
 				<button
-					key={icon.path}
-					onClick={() => onIconSelect(icon)}
-					className="w-full overflow-hidden p-1 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col items-center"
+					key={name}
+					className="pack"
+					aria-pressed={selected.includes(name)}
+					onClick={() => onToggle(name)}
 				>
-					<img
-						src={icon.path}
-						alt={icon.path}
-						className="w-7 h-7 object-contain"
-					/>
-					<span className="mt-2 text-xs text-gray-600 truncate w-full text-center">
-						{getIconName(icon.path)}
-					</span>
-					<span className="bg-gray-200 self-start font-medium rounded px-1 py-0.5 text-[10px] md:text-xs text-gray-600 truncate">
-						{getPackageName(icon.path)}
-					</span>
+					<span>{name}</span>
+					<span>{count.toLocaleString("en-US")}</span>
 				</button>
 			))}
 		</div>
-	);
-};
+	</aside>
+);
+
+const IconGrid = ({
+	icons,
+	selected,
+	onIconSelect,
+}: {
+	icons: Icon[];
+	selected: Icon | null;
+	onIconSelect: (icon: Icon) => void;
+}) => (
+	<div className="grid">
+		{icons.map((icon) => {
+			const file = icon.path.split("/").pop()!.replace(/\.svg$/, "");
+			const dash = file.indexOf("-");
+			const name = file.slice(dash + 1);
+			const pack = file.slice(0, dash);
+			return (
+				<button
+					key={icon.path}
+					className="tile"
+					title={`${name} (${pack})`}
+					aria-current={selected?.path === icon.path}
+					onClick={() => onIconSelect(icon)}
+				>
+					<span className="chip">
+						<img src={icon.path} alt="" loading="lazy" />
+					</span>
+					<span className="tile__name">{name}</span>
+					<span className="tile__pack">{pack}</span>
+				</button>
+			);
+		})}
+	</div>
+);
 
 export function Search({ searcher }: { searcher: IconSearcher }) {
 	const [packs, setPacks] = useUrlState<string[]>("packs", []);
@@ -196,41 +123,56 @@ export function Search({ searcher }: { searcher: IconSearcher }) {
 	);
 
 	return (
-		<div className="flex flex-col md:flex-row min-h-screen bg-gray-100">
-			<aside className="bg-gray-900 p-4 md:p-6 text-white md:h-screen md:sticky md:top-0 md:w-80 md:overflow-y-auto">
-				<h1 className="text-xl md:text-2xl font-light mb-4 md:mb-8 whitespace-pre-line">
-					<span className="text-3xl md:text-4xl bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent font-black">
-						FASTEST
-					</span>
-					{"\n"}Icon Search Engine
-				</h1>
-				<div className="mb-6">
-					<SearchInput
-						placeholder={`Search ${getSelectedPackageCount} icons...`}
-						value={searchQuery}
-						onChange={setSearchQuery}
+		<>
+			<header className="top">
+				<Logo />
+				<input
+					type="search"
+					className="search"
+					aria-label="Search icons"
+					placeholder={`Search ${getSelectedPackageCount.toLocaleString("en-US")} icons...`}
+					value={searchQuery}
+					onInput={(e) => setSearchQuery(e.currentTarget.value)}
+				/>
+				<a
+					className="top__link"
+					href="https://github.com/julywitch/fastest-icon-search-engine"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					<Github size={18} aria-hidden="true" />
+					GitHub
+				</a>
+			</header>
+			<div className="layout">
+				<PackFilter
+					packs={packageNames}
+					selected={packs}
+					onToggle={handlePackageToggle}
+					onClear={() => setPacks([])}
+				/>
+
+				<main className="results">
+					<h1 className="sr-only">Search icons</h1>
+					<p className="results__count" role="status">
+						{icons.length === 0
+							? "No icon matches. Try a shorter word or clear the pack filters."
+							: searchQuery.trim()
+								? `${icons.length} best matches`
+								: `First ${icons.length} icons. Type to search.`}
+					</p>
+					<IconGrid
+						icons={icons}
+						selected={selectedIcon}
+						onIconSelect={setSelectedIcon}
 					/>
-				</div>
-				<ActionButtons />
-				<PackageFilter
-					packageNames={packageNames}
-					selectedPacks={packs}
-					onPackageToggle={handlePackageToggle}
-					onClearFilters={() => setPacks([])}
-				/>
-			</aside>
+				</main>
 
-			<main className="flex-1 p-4">
-				<IconGrid
-					icons={icons}
-					onIconSelect={setSelectedIcon}
+				<IconDetails
+					icon={selectedIcon}
+					onClose={() => setSelectedIcon(null)}
 				/>
-			</main>
-
-			<IconDetails
-				icon={selectedIcon}
-				onClose={() => setSelectedIcon(null)}
-			/>
-		</div>
+			</div>
+		</>
 	);
 }

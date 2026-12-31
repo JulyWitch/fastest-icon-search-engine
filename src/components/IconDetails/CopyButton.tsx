@@ -4,10 +4,9 @@ import { copyToClipboard } from '../../utils/clipboard';
 
 interface CopyButtonProps {
   text: string;
-  variant?: 'primary' | 'secondary';
 }
 
-export function CopyButton({ text, variant = 'primary' }: CopyButtonProps) {
+export function CopyButton({ text }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -18,20 +17,15 @@ export function CopyButton({ text, variant = 'primary' }: CopyButtonProps) {
     }
   };
 
-  const baseStyles = "flex items-center gap-2 px-4 py-2 rounded-lg transition-colors";
-  const variantStyles = variant === 'primary'
-    ? "bg-blue-500 text-white hover:bg-blue-600"
-    : "border border-gray-300 text-gray-700 hover:bg-gray-50";
-
   return (
     <button
       onClick={handleCopy}
-      className={`${baseStyles} ${variantStyles}`}
+      className="button"
     >
       {copied ? (
-        <Check className="h-5 w-5" />
+        <Check size={18} aria-hidden="true" />
       ) : (
-        <Copy className="h-5 w-5" />
+        <Copy size={18} aria-hidden="true" />
       )}
       {copied ? 'Copied!' : 'Copy'}
     </button>

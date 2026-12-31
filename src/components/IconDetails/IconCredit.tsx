@@ -16,44 +16,20 @@ export function IconCredit({ iconPath }: IconCreditProps) {
 			.finally(() => setLoading(false));
 	}, [iconPath]);
 
-	if (loading) {
-		return (
-			<div className="mb-6 p-4 bg-gray-50 rounded-lg animate-pulse">
-				<div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-				<div className="h-4 bg-gray-200 rounded w-1/2"></div>
-			</div>
-		);
-	}
-
-	if (!packInfo) {
+	if (loading || !packInfo) {
 		return null;
 	}
 
 	return (
-		<div className="mb-6 p-4 bg-gray-50 rounded-lg">
-			<p className="text-sm text-gray-600 mb-2">
-				This icon is part of the{" "}
-				<strong>{packInfo.name}</strong> icon pack.{" "}
-				<a
-					href={packInfo.repository}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="text-blue-600 hover:underline"
-				>
-					View Repository
-				</a>
-			</p>
-			<p className="text-sm text-gray-600">
-				Licensed under{" "}
-				<a
-					href={packInfo.license.url}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="text-blue-600 hover:underline"
-				>
-					{packInfo.license.type} License
-				</a>
-			</p>
-		</div>
+		<p className="credit">
+			From <strong>{packInfo.name}</strong>,{" "}
+			<a href={packInfo.license.url} target="_blank" rel="noopener noreferrer">
+				{packInfo.license.type} license
+			</a>
+			.{" "}
+			<a href={packInfo.repository} target="_blank" rel="noopener noreferrer">
+				View repository
+			</a>
+		</p>
 	);
 }

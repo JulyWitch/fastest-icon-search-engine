@@ -57,7 +57,7 @@ function nameContains({ words, squashed }: IconRecord, text: string): boolean {
 }
 
 const toIcon = ({ pack, name }: IconRecord): Icon => ({
-	path: `icons/${pack}-${name}.svg`,
+	path: `/icons/${pack}-${name}.svg`,
 	keywords: [],
 });
 

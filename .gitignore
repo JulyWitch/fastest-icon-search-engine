@@ -26,3 +26,7 @@ dist-ssr
 # Downloaded icons
 public/icons
 public/icon-search-index*
+
+# Local design checks
+.taste-skill
+shots

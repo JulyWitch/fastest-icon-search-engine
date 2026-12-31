@@ -4,7 +4,7 @@ interface SEOProps {
 }
 
 export function SEO({
-	title = "FASTEST Icon Search Engine",
+	title = "Search icons: Icon Search",
 	description = "Search and download free icons for your applications. Browse our collection of high-quality icons, perfect for UI development.",
 }: SEOProps) {
 	const keywords = [
