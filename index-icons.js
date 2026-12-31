@@ -46,14 +46,17 @@ config.forEach((source) => {
 	sourceConfigs.forEach(
 		({ path: sourcePath, prefix, postfix, keywords = [] }) => {
 			const iconPath = join(repoPath, sourcePath);
-			if (!existsSync(iconPath)) {
-				console.warn(
-					`Warning: Path ${sourcePath} not found in repository`,
+			// Fail loudly: a silent skip would publish the site without the Pack.
+			const svgFiles = existsSync(iconPath)
+				? globSync("*.svg", { cwd: iconPath }).sort()
+				: [];
+			if (svgFiles.length === 0) {
+				throw new Error(
+					`${sourceName}: no icons found in ${sourcePath}`,
 				);
-				return;
 			}
 
-			globSync("*.svg", { cwd: iconPath }).forEach(
+			svgFiles.forEach(
 				(svgFile) => {
 					const baseName = parse(svgFile).name;
 					const sanitizedName =
