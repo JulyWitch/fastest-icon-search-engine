@@ -1,0 +1,75 @@
+/* page CSS: only what sits inside the product visuals and the packs list */
+.ui.mk-win { display: flex; padding: 0; box-shadow: none; flex-direction: column; overflow: hidden; background: var(--p-surface); color: var(--p-ink);
+  border: 1px solid rgb(255 255 255 / .14); border-radius: 12px; }
+.mk-bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; background: rgb(255 255 255 / .06); font-size: 13px; }
+.mk-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgb(255 255 255 / .22); }
+.mk-bar span { margin-left: 8px; color: var(--p-muted); }
+.mk-query { margin: 16px 16px 0; padding: 10px 14px; border: 1px solid var(--p-accent); border-radius: 6px; font-size: 16px; }
+.mk-query b { display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--p-accent); }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; padding: 16px; align-content: start; min-height: 0; overflow: hidden; }
+.mk-tile { display: grid; justify-items: center; gap: 6px; min-width: 0; padding: 8px 4px; border: 1px solid transparent; border-radius: 6px; background: rgb(255 255 255 / .04); }
+.mk-tile.is-on { border-color: var(--p-accent); }
+.mk-tile small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: clip; font-size: 13px; color: var(--p-muted); }
+.mk-chip { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: var(--p-inv-surface); }
+.mk-chip--big { width: 128px; height: 128px; }
+.hero__art > .mk-win { bottom: 0; border-radius: 12px 0 0 0; }
+.mk-note { left: var(--s-6); bottom: var(--s-6); width: 260px; padding: 16px; border-radius: 8px; background: var(--p-inv-bg); color: var(--p-inv-ink); font-size: 14px; }
+.hero__art > .mk-note { position: absolute; }
+.mk-note p { margin: 8px 0 0; color: inherit; font-size: 14px; }
+.mk-note .mk-note__head { margin: 0; font-family: var(--font-mono); font-size: 13px; }
+.mk-app { margin-top: var(--s-7); min-height: 0; flex: 1 1 0; }
+.mk-app__body { display: grid; grid-template-columns: 220px 1fr 260px; flex: 1; min-height: 0; }
+.mk-packs { margin: 0; padding: 12px; list-style: none; overflow: hidden; border-right: 1px solid rgb(255 255 255 / .12); font-size: 14px; }
+.mk-packs li { display: flex; justify-content: space-between; gap: 8px; padding: 7px 8px; }
+.mk-packs em, .mk-licences em { font-style: normal; color: var(--p-muted); font-variant-numeric: tabular-nums; }
+.mk-detail { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; border-left: 1px solid rgb(255 255 255 / .12); }
+.mk-detail p { margin: 0; }
+.mk-detail__sub { color: var(--p-muted); font-size: 14px; }
+.mk-tabs { display: flex; gap: 16px; margin: 8px 0; font-size: 14px; color: var(--p-muted); }
+.mk-tabs .is-on { color: var(--p-ink); border-bottom: 2px solid var(--p-accent); }
+.mk-btn { padding: 10px 18px; border-radius: 6px; background: var(--p-accent); color: var(--p-accent-ink); font-size: 14px; }
+.mk-code pre { margin: 0; padding: 20px; overflow: hidden; font: 400 13px/1.65 var(--font-mono); }
+.mk-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: var(--s-6) 0 0; }
+.mk-facts dt { font-weight: 500; }
+.mk-facts dd { margin: 4px 0 0; color: var(--p-muted); font-size: 14px; }
+.mk-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: var(--s-7) 0 0; padding: 0; list-style: none; }
+.mk-flow li { display: grid; justify-items: start; align-content: start; gap: 8px; padding-top: 20px; border-top: 2px solid var(--p-accent); }
+.mk-flow img { box-sizing: content-box; padding: 8px; border-radius: 6px; background: var(--p-inv-surface); }
+.mk-flow span { color: var(--p-muted); font-size: 16px; }
+.mk-bench { margin: var(--s-6) 0 var(--s-4); }
+.mk-licences { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; margin: var(--s-7) 0 0; padding: 0; list-style: none; }
+.mk-licences li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; align-content: center; align-items: center; min-height: 64px; border-bottom: 1px solid rgb(255 255 255 / .14); font-size: 14px; }
+.mk-licences i { grid-row: span 2; }
+.mk-licences a { display: flex; align-items: center; min-height: 44px; margin: -12px 0 -10px; color: var(--p-ink); line-height: 1.25; }
+.mk-licences span { grid-column: 2; grid-row: 2; color: var(--p-muted); font-size: 13px; line-height: 1.3; }
+.mk-licences em { grid-column: 3; grid-row: 1 / span 2; text-align: right; }
+@media (max-width: 1023px) {
+  .mk-app__body { grid-template-columns: 1fr 220px; }
+  .mk-packs { display: none; }
+  .mk-licences { grid-template-columns: repeat(2, 1fr); }
+  #packs { --h: 2; }
+}
+@media (max-width: 639px) {
+  .mk-app__body { grid-template-columns: 1fr; }
+  .mk-detail { display: none; }
+  .mk-code pre { font-size: 13px; padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .mk-facts { display: none; }
+  .mk-flow { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mk-licences { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+  .mk-licences li { grid-template-columns: 36px minmax(0, 1fr); }
+  .mk-licences em { display: none; }
+  .mk-licences li { min-height: 76px; }
+  .mk-licences a { margin: -8px 0 -6px; }
+  #packs { --hm: 2; }
+}
+
+:root { --p-muted: #ababab; }
+.mk-chip--s { width: 36px; height: 36px; }
+.mk-chip--s img { width: 24px; height: 24px; }
+.mk-chip--mid { width: 100%; height: auto; aspect-ratio: 1; }
+.mk-cluster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: var(--s-7); }
+.mk-code { min-height: 560px; }
+.hero__art .ui-pause:focus-visible { outline-color: #0f0f0f; box-shadow: 0 0 0 4px var(--p-accent); }
+@media (max-width: 639px) { .mk-code { min-height: 0; } }
+@media (max-width: 639px) { .close__word { font-size: 14vw; line-height: 1.3; } .hero__art .mk-tile small { display: none; } }
+@media (max-width: 359px) { .mk-licences li { min-height: 92px; } .mk-licences a { margin: 0; font-size: 13px; } }

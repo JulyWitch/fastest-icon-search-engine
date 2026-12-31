@@ -2,8 +2,8 @@
   "short_name": "Flutter Iconic",
   "name": "Flutter Iconic - Free SVG Icons for Flutter",
   "description": "Download free SVG icons for your Flutter applications. Browse our collection of high-quality icons, perfect for Flutter development.",
-  "start_url": "/",
+  "start_url": "/search/",
   "display": "standalone",
-  "theme_color": "#1F2937",
-  "background_color": "#F9FAFB"
+  "theme_color": "#0f0f0f",
+  "background_color": "#0f0f0f"
 }
