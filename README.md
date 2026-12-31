@@ -4,16 +4,26 @@ Welcome to the **Fastest Icon Search Engine**, a blazing-fast, serverless yet me
 
 This project is inspired by [react-icons](https://react-icons.github.io/react-icons)
 
-## 🏎️ Why is it the Fastest?
+## 🏎️ Why is it fast?
 
-1. **Inverted Index Search Algorithm**
-   - The core of the search engine is powered by an inverted index, enabling lightning-fast lookups by mapping terms to relevant icons.
+The whole search runs in your browser on a small binary index. There is no search server.
 
-2. **Binary Index Compression**
-   - Icon data is indexed, compressed into a binary format, and passed to the client side, minimizing bandwidth usage and ensuring optimal performance.
+Measured on 54,921 icons (Node.js on an Apple M1, median of 15 runs):
 
-3. **Low Memory Footprint**
-   - The client-side search engine parses the binary index, offering a highly efficient solution with minimal memory consumption.
+| | |
+|---|---|
+| Index download (gzip) | 356 KB |
+| Parsing the index | 53 ms |
+| Query `home` / `arrow left` | about 4–5 ms |
+| Query `a` or a misspelled word | about 12 ms |
+
+Run `npm run bench` to measure your own build. These numbers cover search only, not network time or drawing the icons.
+
+## 🔎 How search works
+
+- Every query word must match an icon's name or a keyword (pack name, variant).
+- Results are ordered: exact name, name prefix, whole words, part of a word, keyword only.
+- If nothing matches, words are retried with one typo allowed.
 
 ## 🛠️ Built With
 
@@ -27,10 +37,9 @@ This project combines expertise from multiple domains:
 
 ## 🎯 Features
 
-- **Ultra-Fast Search**: Instant results powered by a compressed binary index.
-- **Cross-Platform Support**: Works seamlessly across browsers and devices.
-- **Scalable Indexing**: Easily add new icon packs with minimal effort.
-- **Memory Optimization**: Designed for the lowest possible memory usage on the client side.
+- **Instant search** on a compressed binary index.
+- **Copy as SVG or React** with the pack and license credited in the code.
+- **Fresh icons**: rebuilt weekly from the upstream repositories.
 
 ## 🌱 Early Phases
 
@@ -65,7 +74,17 @@ npm i
 npm run dev
 ```
 
-4. Open your browser and explore the fastest icon search engine!
+4. Download icons and build the search index (clones every icon repository):
+```bash
+node index-icons.js
+```
+
+5. Run the tests
+```bash
+npm test
+```
+
+6. Open your browser and explore the fastest icon search engine!
 
 ## 🤝 Contributing
 

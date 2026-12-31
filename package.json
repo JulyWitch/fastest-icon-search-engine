@@ -10,6 +10,7 @@
 		"deploy": "gh-pages -d dist --cname icons-search.sajadabdollahi.ir",
 		"lint": "eslint .",
 		"test": "vitest run",
+		"bench": "vite-node bench/search.ts",
 		"preview": "vite preview"
 	},
 	"dependencies": {
