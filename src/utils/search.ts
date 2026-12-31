@@ -47,6 +47,15 @@ function toRecord(pack: string, name: string): IconRecord {
 	};
 }
 
+/** Substring of one name word, or of joined words starting at a word. */
+function nameContains({ words, squashed }: IconRecord, text: string): boolean {
+	if (!squashed.includes(text)) return false;
+	return words.some(
+		(word, i) =>
+			word.includes(text) || words.slice(i).join("").startsWith(text),
+	);
+}
+
 const toIcon = ({ pack, name }: IconRecord): Icon => ({
 	path: `icons/${pack}-${name}.svg`,
 	keywords: [],
@@ -186,7 +195,7 @@ export class IconSearcher {
 				const options = alternatives[i];
 				if (options.some((o) => record.words.includes(o))) continue;
 				wholeWords = false;
-				if (options.some((o) => record.squashed.includes(o))) continue;
+				if (options.some((o) => nameContains(record, o))) continue;
 				inName = false;
 				if (!keywordHits[i].has(id)) return;
 			}

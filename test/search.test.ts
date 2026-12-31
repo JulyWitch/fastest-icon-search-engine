@@ -54,6 +54,11 @@ describe("IconSearcher", () => {
 		expect(names("zzzz")).toEqual([]);
 	});
 
+	it("does not match across the middle of two name words", () => {
+		expect(names("arrowle")).toEqual(["lucide-arrow-left"]);
+		expect(names("rtho")).toEqual([]);
+	});
+
 	it("filters by Pack", () => {
 		expect(names("home", ["simple"])).toEqual(["simple-esphome"]);
 		expect(names("", ["tabler"])).toEqual(["tabler-trash-filled"]);
