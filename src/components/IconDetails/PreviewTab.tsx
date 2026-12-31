@@ -11,7 +11,7 @@ export function PreviewTab({ icon, onDownload }: PreviewTabProps) {
 		<div className="flex flex-col items-center">
 			<img
 				src={icon.path}
-				alt={icon.keywords[0]}
+				alt={icon.path}
 				className="w-32 h-32 mb-6"
 			/>
 

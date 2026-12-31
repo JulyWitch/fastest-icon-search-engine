@@ -175,7 +175,7 @@ export function IconDetails({ icon, onClose }: IconDetailsProps) {
 								)}
 								{activeTab ===
 									"React" && (
-									<ReactTab />
+									<ReactTab iconPath={icon.path} />
 								)}
 							</>
 						)}

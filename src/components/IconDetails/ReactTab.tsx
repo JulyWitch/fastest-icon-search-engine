@@ -1,16 +1,31 @@
-export function ReactTab() {
+import { useIconSource } from "../../hooks/useIconSource";
+import {
+	attributionText,
+	toReactComponent,
+} from "../../utils/react-component";
+import { CodeBlock } from "./CodeBlock";
+
+export function ReactTab({ iconPath }: { iconPath: string }) {
+	const { source, failed, fileName, iconName } = useIconSource(iconPath);
+
+	if (failed) return <p role="alert">Could not load this icon.</p>;
+	if (!source) return <p role="status">Loading…</p>;
+
+	const document = new DOMParser().parseFromString(
+		source.svg,
+		"image/svg+xml",
+	);
+	if (document.querySelector("parsererror")) {
+		return <p role="alert">This SVG could not be converted.</p>;
+	}
+
 	return (
-		<div className="flex flex-col items-center">
-			<p className="text-gray-600 mb-4 text-center">
-				Want to contribute react code feature?
-			</p>
-			<a
-				href="https://github.com/julywitch/fastest-icon-search-engine"
-				target="_blank"
-				className="bg-black text-white px-6 py-2 rounded-lg hover:bg-gray-800 transition-colors"
-			>
-				Contribute
-			</a>
-		</div>
+		<CodeBlock
+			code={toReactComponent(
+				document.documentElement,
+				fileName,
+				attributionText(source.pack, iconName),
+			)}
+		/>
 	);
 }

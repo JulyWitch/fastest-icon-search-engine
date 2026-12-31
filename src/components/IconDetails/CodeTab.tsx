@@ -1,28 +1,20 @@
-import { useState, useEffect } from "react";
-import { CopyButton } from "./CopyButton";
+import { useIconSource } from "../../hooks/useIconSource";
+import { attributionText } from "../../utils/react-component";
+import { CodeBlock } from "./CodeBlock";
 
-interface CodeTabProps {
-	iconPath: string;
-}
+export function CodeTab({ iconPath }: { iconPath: string }) {
+	const { source, failed, iconName } = useIconSource(iconPath);
 
-export function CodeTab({ iconPath }: CodeTabProps) {
-	const [svgCode, setSvgCode] = useState<string>("");
+	if (failed) return <p role="alert">Could not load this icon.</p>;
+	if (!source) return <p role="status">Loading…</p>;
 
-	useEffect(() => {
-		fetch(iconPath)
-			.then((response) => response.text())
-			.then(setSvgCode)
-			.catch(console.error);
-	}, [iconPath]);
+	// An XML declaration must stay first, so the comment goes after it.
+	const declaration = source.svg.match(/^<\?xml[^>]*\?>\s*/)?.[0] ?? "";
+	const comment = `<!-- ${attributionText(source.pack, iconName)} -->\n`;
 
 	return (
-		<>
-			<div className="flex justify-end mb-2">
-				<CopyButton text={svgCode} />
-			</div>
-			<pre className="bg-gray-50 p-4 rounded-lg overflow-x-auto text-sm">
-				<code>{svgCode}</code>
-			</pre>
-		</>
+		<CodeBlock
+			code={declaration + comment + source.svg.slice(declaration.length)}
+		/>
 	);
 }
