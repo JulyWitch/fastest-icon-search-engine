@@ -18,7 +18,7 @@ const SearchInput = ({
 		type="text"
 		placeholder={placeholder}
 		value={value}
-		onChange={(e) => onChange(e.target.value)}
+		onInput={(e) => onChange(e.currentTarget.value)}
 		className="w-full bg-gray-800 rounded-lg py-2 px-4 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
 	/>
 );

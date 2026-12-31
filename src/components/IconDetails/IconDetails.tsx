@@ -45,7 +45,7 @@ export function IconDetails({ icon, onClose }: IconDetailsProps) {
 		}
 	};
 
-	const handleTouchStart = (e: React.TouchEvent) => {
+	const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
 		const touch = e.touches[0];
 		const target = e.target as HTMLElement;
 
@@ -62,7 +62,7 @@ export function IconDetails({ icon, onClose }: IconDetailsProps) {
 		setStartY(touch.clientY);
 	};
 
-	const handleTouchMove = (e: React.TouchEvent) => {
+	const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
 		const touch = e.touches[0];
 		const target = e.target as HTMLElement;
 

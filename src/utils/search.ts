@@ -1,291 +1,246 @@
-interface Icon {
-	path: string;
-	keywords: string[];
+import { Icon } from "../types/icons";
+
+const RESULT_LIMIT = 100;
+const DEFAULT_LIMIT = 200;
+const MIN_TYPO_LENGTH = 3;
+
+// Trailing name words that describe a Variant, ignored when matching a name exactly.
+const VARIANT_WORDS = new Set(
+	"filled fill outlined outline line solid regular thin light bold duotone sharp pencil pop print o".split(
+		" ",
+	),
+);
+
+/** Lower is better. */
+enum Level {
+	ExactName,
+	NamePrefix,
+	NameWords,
+	NameSubstring,
+	Keyword,
 }
 
-interface SearchResult extends Icon {
-	score: number;
+interface IconRecord {
+	pack: string;
+	/** Name inside its Pack, e.g. "arrow-left-filled". */
+	name: string;
+	words: string[];
+	/** Words joined without separators. */
+	squashed: string;
+	/** Squashed name without trailing Variant words. */
+	base: string;
 }
 
-const queryCache = new Map<string, string[]>();
-const QUERY_CACHE_MAX_SIZE = 1000;
+const splitWords = (text: string): string[] =>
+	text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+
+function toRecord(pack: string, name: string): IconRecord {
+	const words = splitWords(name);
+	let end = words.length;
+	while (end > 1 && VARIANT_WORDS.has(words[end - 1])) end--;
+	return {
+		pack,
+		name,
+		words,
+		squashed: words.join(""),
+		base: words.slice(0, end).join(""),
+	};
+}
+
+const toIcon = ({ pack, name }: IconRecord): Icon => ({
+	path: `icons/${pack}-${name}.svg`,
+	keywords: [],
+});
+
+/** True when one insert, delete, substitution or adjacent swap turns a into b. */
+export function isOneEditApart(a: string, b: string): boolean {
+	if (a === b || Math.abs(a.length - b.length) > 1) return false;
+	let i = 0;
+	while (i < a.length && a[i] === b[i]) i++;
+	if (a.length > b.length) return a.slice(i + 1) === b.slice(i);
+	if (a.length < b.length) return a.slice(i) === b.slice(i + 1);
+	return (
+		a.slice(i + 1) === b.slice(i + 1) ||
+		(a[i] === b[i + 1] &&
+			a[i + 1] === b[i] &&
+			a.slice(i + 2) === b.slice(i + 2))
+	);
+}
 
 export class IconSearcher {
-	private documents: Map<string, string>;
-	private invertedIndex: Map<string, Set<string>>;
-	private packagesIndex: Map<string, Set<string>>;
-	public count: number;
-
-	private static readonly QUERY_CLEANUP_REGEX = /[^\w\s]/g;
-	private static readonly NORMALIZE_REGEX = /[-\s]/g;
-	private static readonly SPLIT_REGEX = /\s+/;
-
-	constructor() {
-		this.documents = new Map();
-		this.invertedIndex = new Map();
-		this.packagesIndex = new Map();
-		this.count = 0;
-	}
+	private records: IconRecord[] = [];
+	private invertedIndex = new Map<string, number[]>();
+	private packCounts = new Map<string, number>();
+	private vocabulary: string[] = [];
+	public count = 0;
 
 	public async initialize(url: string): Promise<void> {
-		try {
-			const response = await fetch(url);
-			if (!response.ok) {
-				throw new Error(
-					`HTTP error! status: ${response.status}`,
-				);
+		const response = await fetch(url);
+		if (!response.ok) {
+			throw new Error(`HTTP error! status: ${response.status}`);
+		}
+		this.load(new Uint8Array(await response.arrayBuffer()));
+	}
+
+	/** Parses the decompressed binary index. */
+	public load(buffer: Uint8Array): void {
+		const decoder = new TextDecoder("ascii");
+		let offset = 0;
+
+		const readVarInt = (): number => {
+			let result = 0;
+			for (let shift = 0; shift <= 28; shift += 7) {
+				const byte = buffer[offset++];
+				result |= (byte & 0x7f) << shift;
+				if ((byte & 0x80) === 0) return result;
 			}
+			throw new Error("VarInt is too large");
+		};
+		const readString = (): string => {
+			const end = buffer.indexOf(0, offset);
+			if (end === -1) throw new Error("Null terminator not found");
+			const text = decoder.decode(buffer.subarray(offset, end));
+			offset = end + 1;
+			return text;
+		};
 
-			const buf = await response.arrayBuffer();
-			const data = new Uint8Array(buf);
+		const records: IconRecord[] = [];
+		const invertedIndex = new Map<string, number[]>();
+		const packCounts = new Map<string, number>();
 
-			const {
-				documents,
-				invertedIndex,
-				docCount,
-				packagesIndex,
-			} = this.parseBinaryIndex(data);
-
-			this.clear();
-
-			this.documents = documents;
-			this.invertedIndex = invertedIndex;
-			this.count = docCount;
-			this.packagesIndex = packagesIndex;
-		} catch (error) {
-			console.error("Failed to load search index:", error);
-			throw error;
-		}
-	}
-
-	private clear(): void {
-		this.documents.clear();
-		this.invertedIndex.clear();
-		this.packagesIndex.clear();
-		this.count = 0;
-	}
-
-	private readVarInt(
-		buffer: Uint8Array,
-		offset: { value: number },
-	): number {
-		let result = 0;
-		let shift = 0;
-		const MAX_SAFE_SHIFT = 28;
-
-		while (shift <= MAX_SAFE_SHIFT) {
-			const byte = buffer[offset.value++];
-			result |= (byte & 0x7f) << shift;
-			if ((byte & 0x80) === 0) return result;
-			shift += 7;
-		}
-
-		throw new Error("VarInt is too large");
-	}
-
-	private readNullTerminatedString(
-		buffer: Uint8Array,
-		offset: { value: number },
-	): string {
-		const start = offset.value;
-		const maxLength = buffer.length - start;
-
-		for (let i = 0; i < maxLength; i++) {
-			if (buffer[offset.value] === 0) {
-				const str = new TextDecoder("ascii").decode(
-					buffer.slice(start, offset.value),
-				);
-				offset.value++;
-				return str;
+		const docCount = readVarInt();
+		while (records.length < docCount) {
+			const count = readVarInt();
+			const pack = readString();
+			for (let i = 0; i < count; i++) {
+				records.push(toRecord(pack, readString()));
 			}
-			offset.value++;
+			packCounts.set(pack, (packCounts.get(pack) ?? 0) + count);
 		}
+		offset++;
 
-		throw new Error("Null terminator not found");
-	}
-
-	private parseBinaryIndex(buffer: Uint8Array) {
-		const offset = { value: 0 };
-		const documents = new Map<string, string>();
-		const invertedIndex = new Map<string, Set<string>>();
-		const packagesIndex = new Map<string, Set<string>>();
-
-		const docCount = this.readVarInt(buffer, offset);
-
-		for (let i = 0; i < docCount; ) {
-			const count = this.readVarInt(buffer, offset);
-			const packageName = this.readNullTerminatedString(
-				buffer,
-				offset,
-			);
-			const set = new Set<string>();
-
-			for (let j = 0; j < count; j++) {
-				const path = this.readNullTerminatedString(
-					buffer,
-					offset,
-				);
-				const fullPath = `${packageName}-${path}`;
-				set.add(fullPath);
-				documents.set(i.toString(), fullPath);
-				i++;
+		while (offset < buffer.length) {
+			const term = readString();
+			const ids: number[] = [];
+			let last = 0;
+			for (let remaining = readVarInt(); remaining > 0; remaining--) {
+				last += readVarInt();
+				ids.push(last);
 			}
-
-			packagesIndex.set(packageName, set);
+			invertedIndex.set(term, ids);
 		}
 
-		offset.value++;
-
-		while (offset.value < buffer.length) {
-			const term = this.readNullTerminatedString(
-				buffer,
-				offset,
-			);
-			const idCount = this.readVarInt(buffer, offset);
-			const docIds = new Set<string>();
-			let lastId = 0;
-
-			for (let i = 0; i < idCount; i++) {
-				lastId += this.readVarInt(buffer, offset);
-				docIds.add(lastId.toString());
-			}
-
-			invertedIndex.set(term, docIds);
-		}
-
-		return { documents, invertedIndex, docCount, packagesIndex };
-	}
-
-	private preprocessQuery(query: string): string[] {
-		const cached = queryCache.get(query);
-		if (cached) return cached;
-
-		const tokens = query
-			.toLowerCase()
-			.replace(IconSearcher.QUERY_CLEANUP_REGEX, " ")
-			.split(IconSearcher.SPLIT_REGEX)
-			.filter(Boolean);
-
-		if (queryCache.size >= QUERY_CACHE_MAX_SIZE) {
-			const firstKey = queryCache.keys().next().value;
-			if (firstKey) queryCache.delete(firstKey);
-		}
-		queryCache.set(query, tokens);
-
-		return tokens;
-	}
-
-	private normalizeText(text: string): string {
-		return text
-			.replace(IconSearcher.NORMALIZE_REGEX, "")
-			.toLowerCase();
-	}
-
-	private fullTextSearch(query: string, path: string): boolean {
-		if (query.includes(path)) return true;
-		const normalizedQuery = this.normalizeText(query);
-		const normalizedPath = this.normalizeText(path);
-		return normalizedPath.includes(normalizedQuery);
+		this.records = records;
+		this.invertedIndex = invertedIndex;
+		this.packCounts = packCounts;
+		this.count = records.length;
+		this.vocabulary = [
+			...new Set([
+				...invertedIndex.keys(),
+				...records.flatMap((record) => record.words),
+			]),
+		];
 	}
 
 	public search(query: string, packs: string[]): Icon[] {
-		const queryTokens = this.preprocessQuery(query);
-		if (queryTokens.length === 0) {
-			return this.getDefaultResults(packs);
-		}
+		const words = splitWords(query);
+		const selected = new Set(packs);
+		if (words.length === 0) return this.defaultResults(selected);
 
-		const results = this.performSearch(queryTokens, packs);
+		const exact = this.match(
+			words.map((word) => [word]),
+			selected,
+		);
+		if (exact.length > 0) return exact;
+
+		// Typo fallback, only reached when nothing matched as typed.
+		const alternatives = words.map((word) => {
+			if (word.length < MIN_TYPO_LENGTH) return [word];
+			return [
+				word,
+				...this.vocabulary.filter((known) =>
+					isOneEditApart(word, known),
+				),
+			];
+		});
+		return this.match(alternatives, selected);
+	}
+
+	/**
+	 * Returns Icons where every query word matches through at least one of
+	 * its alternatives, best Level first.
+	 */
+	private match(alternatives: string[][], packs: Set<string>): Icon[] {
+		const keywordHits = alternatives.map((options) =>
+			this.iconsWithKeyword(options),
+		);
+		const typed = alternatives.map((options) => options[0]).join("");
+		const results: { record: IconRecord; level: Level }[] = [];
+
+		this.records.forEach((record, id) => {
+			if (packs.size > 0 && !packs.has(record.pack)) return;
+
+			let inName = true;
+			let wholeWords = true;
+			for (let i = 0; i < alternatives.length; i++) {
+				const options = alternatives[i];
+				if (options.some((o) => record.words.includes(o))) continue;
+				wholeWords = false;
+				if (options.some((o) => record.squashed.includes(o))) continue;
+				inName = false;
+				if (!keywordHits[i].has(id)) return;
+			}
+
+			let level = Level.Keyword;
+			if (record.base === typed || record.squashed === typed) {
+				level = Level.ExactName;
+			} else if (record.squashed.startsWith(typed)) {
+				level = Level.NamePrefix;
+			} else if (wholeWords) {
+				level = Level.NameWords;
+			} else if (inName) {
+				level = Level.NameSubstring;
+			}
+			results.push({ record, level });
+		});
+
 		return results
-			.sort((a, b) => b.score - a.score)
-			.slice(0, 100)
-			.filter((result) => result.score > 1);
+			.sort(
+				(a, b) =>
+					a.level - b.level ||
+					a.record.base.length - b.record.base.length ||
+					a.record.pack.localeCompare(b.record.pack) ||
+					a.record.name.localeCompare(b.record.name),
+			)
+			.slice(0, RESULT_LIMIT)
+			.map(({ record }) => toIcon(record));
 	}
 
-	private getDefaultResults(packs: string[]): Icon[] {
+	private iconsWithKeyword(words: string[]): Set<number> {
+		const ids = new Set<number>();
+		for (const [term, docs] of this.invertedIndex) {
+			const hit = words.some(
+				(word) => word.length > 1 && term.startsWith(word),
+			);
+			if (hit) docs.forEach((id) => ids.add(id));
+		}
+		return ids;
+	}
+
+	private defaultResults(packs: Set<string>): Icon[] {
 		const results: Icon[] = [];
-		let count = 0;
-		for (const [key, paths] of this.packagesIndex) {
-			if (count >= 200) break;
-
-			if (packs.length === 0 || packs.includes(key)) {
-				results.push(
-					...Array.from(paths)
-						.slice(0, 200)
-						.map((path) => ({
-							path: `icons/${path}.svg`,
-							keywords: [],
-						})),
-				);
-				count++;
-			}
+		for (const record of this.records) {
+			if (packs.size > 0 && !packs.has(record.pack)) continue;
+			results.push(toIcon(record));
+			if (results.length === DEFAULT_LIMIT) break;
 		}
-
-		return results.slice(0, 200);
-	}
-
-	private performSearch(
-		queryTokens: string[],
-		packs: string[],
-	): SearchResult[] {
-		const scores = new Map<string, number>();
-
-		for (const token of queryTokens) {
-			for (const [term, matchingDocs] of this.invertedIndex) {
-				const matchQuery = this.fullTextSearch(
-					token,
-					term,
-				);
-
-				if (matchQuery) {
-					this.updateScores(
-						matchingDocs,
-						token,
-						packs,
-						scores,
-					);
-				}
-			}
-		}
-
-		return Array.from(scores, ([docId, score]) => ({
-			score,
-			path: `icons/${this.documents.get(docId)!}.svg`,
-			keywords: [],
-		}));
-	}
-
-	private updateScores(
-		matchingDocs: Set<string>,
-		token: string,
-		packs: string[],
-		scores: Map<string, number>,
-	): void {
-		for (const docId of matchingDocs) {
-			const path = this.documents.get(docId)!;
-			const packageName = path.substring(
-				0,
-				path.indexOf("-"),
-			);
-
-			if (packs.length > 0 && !packs.includes(packageName)) {
-				continue;
-			}
-
-			const currentScore = scores.get(docId) || 0;
-			const pathMatchScore = this.fullTextSearch(token, path);
-			scores.set(
-				docId,
-				currentScore + 1 + (pathMatchScore ? 0.5 : 0),
-			);
-		}
+		return results;
 	}
 
 	public getPackageNames(): { name: string; count: number }[] {
-		return Array.from(this.packagesIndex.entries())
-			.map(([name, docs]) => ({
-				name,
-				count: docs.size,
-			}))
-			.sort((a, b) => a.name.localeCompare(b.name));
+		return Array.from(this.packCounts, ([name, count]) => ({
+			name,
+			count,
+		})).sort((a, b) => a.name.localeCompare(b.name));
 	}
 }
