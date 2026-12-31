@@ -13,9 +13,9 @@ Measured on 54,921 icons (Node.js on an Apple M1, median of 15 runs):
 | | |
 |---|---|
 | Index download (gzip) | 356 KB |
-| Parsing the index | 53 ms |
+| Parsing the index | about 60 ms |
 | Query `home` / `arrow left` | about 4–5 ms |
-| Query `a` or a misspelled word | about 12 ms |
+| Query `a` or a misspelled word | about 12–15 ms |
 
 Run `npm run bench` to measure your own build. These numbers cover search only, not network time or drawing the icons.
 
